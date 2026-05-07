@@ -1,0 +1,225 @@
+{% comment %}
+  ============================================
+  STICKY ADD-TO-CART BAR — LiquidShop
+  Always-visible buy button that appears when
+  the main ATC button scrolls out of view.
+  ============================================
+  INSTALLATION:
+  1. Add this file to sections/ in your theme.
+  2. In your theme editor, add "Sticky Add-to-Cart"
+     to your Product Information group.
+  3. Ensure your main ATC button has the class
+     or ID specified in the settings.
+  ============================================
+{% endcomment %}
+
+{%- liquid
+  assign product = product | default: section.settings.product | default: product
+  assign current_variant = product.selected_or_first_available_variant
+  assign show_compare_price = section.settings.show_compare_price
+  assign show_variant_selector = section.settings.show_variant_selector
+  assign bar_position = section.settings.bar_position
+-%}
+
+<style>
+  .satc-bar { position: fixed; left: 0; right: 0; z-index: 999; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06); transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+  .satc-bar--bottom { bottom: 0; }
+  .satc-bar--top { top: 0; transform: translateY(-100%); border-top: none; border-bottom: 1px solid rgba(0, 0, 0, 0.06); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06); }
+  .satc-bar.satc-visible { transform: translateY(0); }
+  .satc-bar__inner { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+  .satc-bar__product { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .satc-bar__thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+  .satc-bar__details { min-width: 0; }
+  .satc-bar__title { display: block; font-size: 13px; font-weight: 600; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+  .satc-bar__price-wrap { display: flex; align-items: center; gap: 6px; }
+  .satc-bar__price { font-size: 14px; font-weight: 700; color: #1a1a1a; }
+  .satc-bar__compare-price { font-size: 12px; color: #999; text-decoration: line-through; }
+  .satc-bar__variants { flex-shrink: 0; }
+  .satc-bar__select { font-size: 13px; padding: 6px 28px 6px 10px; border: 1px solid #e0e0e0; border-radius: 6px; background: #fff; color: #333; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+  .satc-bar__qty { display: flex; align-items: center; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; }
+  .satc-bar__qty-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: none; background: transparent; color: #333; font-size: 16px; cursor: pointer; transition: background 0.15s; }
+  .satc-bar__qty-btn:hover { background: #f5f5f5; }
+  .satc-bar__qty-input { width: 36px; height: 32px; text-align: center; border: none; border-left: 1px solid #e0e0e0; border-right: 1px solid #e0e0e0; font-size: 13px; font-weight: 600; color: #333; -moz-appearance: textfield; }
+  .satc-bar__atc-btn { padding: 8px 20px; font-size: 13px; font-weight: 700; color: #fff; background: #1a1a1a; border: none; border-radius: 6px; cursor: pointer; transition: background 0.2s, transform 0.15s; white-space: nowrap; }
+  .satc-bar__atc-btn:hover:not(:disabled) { background: #333; transform: translateY(-1px); }
+  .satc-bar__atc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (max-width: 767px) { .satc-bar__inner { padding: 8px 12px; gap: 8px; } .satc-bar__thumb, .satc-bar__details { display: none; } .satc-bar__select { max-width: 100px; font-size: 12px; } .satc-bar__atc-btn { flex: 1; padding: 10px 16px; } }
+</style>
+
+<div
+  class="satc-bar satc-bar--{{ bar_position }}"
+  id="satc-bar-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}.js"
+  style="display: none;"
+  role="complementary"
+  aria-label="Quick add to cart"
+>
+  <div class="satc-bar__inner">
+    {%- comment -%} Product Info {%- endcomment -%}
+    <div class="satc-bar__product">
+      {%- if product.featured_image -%}
+        <img
+          src="{{ product.featured_image | image_url: width: 80 }}"
+          alt="{{ product.featured_image.alt | escape }}"
+          width="40"
+          height="40"
+          loading="lazy"
+          class="satc-bar__thumb"
+        >
+      {%- endif -%}
+      <div class="satc-bar__details">
+        <span class="satc-bar__title">{{ product.title }}</span>
+        <div class="satc-bar__price-wrap">
+          <span class="satc-bar__price" data-satc-price>
+            {{ current_variant.price | money }}
+          </span>
+          {%- if show_compare_price and current_variant.compare_at_price > current_variant.price -%}
+            <span class="satc-bar__compare-price" data-satc-compare-price>
+              {{ current_variant.compare_at_price | money }}
+            </span>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Variant Selector (optional) {%- endcomment -%}
+    {%- if show_variant_selector and product.has_only_default_variant == false -%}
+      <div class="satc-bar__variants">
+        <select class="satc-bar__select" data-satc-variant-select aria-label="Select variant">
+          {%- for variant in product.variants -%}
+            <option
+              value="{{ variant.id }}"
+              {% if variant == current_variant %}selected{% endif %}
+              {% unless variant.available %}disabled{% endunless %}
+              data-price="{{ variant.price | money }}"
+              data-compare-price="{{ variant.compare_at_price | money }}"
+            >
+              {{ variant.title }}{% unless variant.available %} — Sold out{% endunless %}
+            </option>
+          {%- endfor -%}
+        </select>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Quantity + ATC {%- endcomment -%}
+    <div class="satc-bar__actions">
+      <div class="satc-bar__qty">
+        <button type="button" class="satc-bar__qty-btn" data-satc-qty-minus aria-label="Decrease quantity">−</button>
+        <input
+          type="number"
+          class="satc-bar__qty-input"
+          data-satc-qty-input
+          value="1"
+          min="1"
+          max="99"
+          aria-label="Quantity"
+        >
+        <button type="button" class="satc-bar__qty-btn" data-satc-qty-plus aria-label="Increase quantity">+</button>
+      </div>
+
+      <button
+        type="button"
+        class="satc-bar__atc-btn"
+        data-satc-add-btn
+        data-variant-id="{{ current_variant.id }}"
+        {% unless current_variant.available %}disabled{% endunless %}
+      >
+        {%- if current_variant.available -%}
+          Add to Cart
+        {%- else -%}
+          Sold Out
+        {%- endif -%}
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const init = () => {
+    const bar = document.querySelector('[id^="satc-bar-"]');
+    if (!bar) return;
+    const target = document.querySelector('.product-form__submit') || document.querySelector('form[action*="/cart/add"] button[type="submit"]');
+    if (target) {
+      new IntersectionObserver(([e]) => {
+        bar.style.display = '';
+        e.isIntersecting ? bar.classList.remove('satc-visible') : bar.classList.add('satc-visible');
+      }, { threshold: 0 }).observe(target);
+    }
+    const qtyInput = bar.querySelector('[data-satc-qty-input]');
+    bar.querySelector('[data-satc-qty-minus]')?.addEventListener('click', () => qtyInput.value = Math.max(1, (parseInt(qtyInput.value) || 1) - 1));
+    bar.querySelector('[data-satc-qty-plus]')?.addEventListener('click', () => qtyInput.value = Math.min(99, (parseInt(qtyInput.value) || 1) + 1));
+    const addBtn = bar.querySelector('[data-satc-add-btn]');
+    const priceEl = bar.querySelector('[data-satc-price]');
+    const compareEl = bar.querySelector('[data-satc-compare-price]');
+    bar.querySelector('[data-satc-variant-select]')?.addEventListener('change', (e) => {
+      const sel = e.target.options[e.target.selectedIndex];
+      addBtn.dataset.variantId = sel.value; addBtn.disabled = sel.disabled;
+      addBtn.textContent = sel.disabled ? 'Sold Out' : 'Add to Cart';
+      if (priceEl) priceEl.textContent = sel.dataset.price;
+      if (compareEl) compareEl.textContent = sel.dataset.comparePrice;
+    });
+    addBtn?.addEventListener('click', async () => {
+      if (addBtn.disabled) return;
+      const original = addBtn.textContent; addBtn.disabled = true; addBtn.textContent = 'Adding...';
+      try {
+        const res = await fetch('/cart/add.js', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: addBtn.dataset.variantId, quantity: parseInt(qtyInput?.value) || 1 }) });
+        if (res.ok) { addBtn.textContent = 'Added ✓'; document.dispatchEvent(new CustomEvent('cart:updated')); setTimeout(() => { addBtn.textContent = original; addBtn.disabled = false; }, 1500); }
+        else throw new Error();
+      } catch { addBtn.textContent = 'Error'; setTimeout(() => { addBtn.textContent = original; addBtn.disabled = false; }, 1500); }
+    });
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Sticky Add-to-Cart",
+  "tag": "section",
+  "class": "satc-section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "select",
+      "id": "bar_position",
+      "label": "Bar position",
+      "options": [
+        { "value": "bottom", "label": "Bottom" },
+        { "value": "top", "label": "Top" }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare_price",
+      "label": "Show compare-at price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_selector",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "atc_target",
+      "label": "Main ATC button selector",
+      "default": ".product-form__submit",
+      "info": "CSS selector for the main Add to Cart button to observe"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sticky Add-to-Cart"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,216 @@
+/* ============================================
+   STICKY ADD-TO-CART BAR — LiquidShop
+   Styles for the sticky ATC bar component.
+   ============================================ */
+
+.satc-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.satc-bar--bottom {
+  bottom: 0;
+}
+
+.satc-bar--top {
+  top: 0;
+  transform: translateY(-100%);
+  border-top: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.satc-bar.satc-visible {
+  transform: translateY(0);
+}
+
+.satc-bar__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Product info */
+.satc-bar__product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.satc-bar__thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.satc-bar__details {
+  min-width: 0;
+}
+
+.satc-bar__title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.satc-bar__price-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.satc-bar__price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.satc-bar__compare-price {
+  font-size: 12px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+/* Variant selector */
+.satc-bar__variants {
+  flex-shrink: 0;
+}
+
+.satc-bar__select {
+  font-size: 13px;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+/* Quantity */
+.satc-bar__qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.satc-bar__qty-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #333;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.satc-bar__qty-btn:hover {
+  background: #f5f5f5;
+}
+
+.satc-bar__qty-input {
+  width: 36px;
+  height: 32px;
+  text-align: center;
+  border: none;
+  border-left: 1px solid #e0e0e0;
+  border-right: 1px solid #e0e0e0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  -moz-appearance: textfield;
+}
+
+.satc-bar__qty-input::-webkit-inner-spin-button,
+.satc-bar__qty-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ATC Button */
+.satc-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.satc-bar__atc-btn {
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #1a1a1a;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.satc-bar__atc-btn:hover:not(:disabled) {
+  background: #333;
+  transform: translateY(-1px);
+}
+
+.satc-bar__atc-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .satc-bar__inner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .satc-bar__product {
+    flex: 0;
+  }
+
+  .satc-bar__thumb,
+  .satc-bar__details {
+    display: none;
+  }
+
+  .satc-bar__select {
+    max-width: 100px;
+    font-size: 12px;
+  }
+
+  .satc-bar__atc-btn {
+    flex: 1;
+    padding: 10px 16px;
+  }
+}
